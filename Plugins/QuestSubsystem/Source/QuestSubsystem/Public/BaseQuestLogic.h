@@ -45,7 +45,9 @@ public:
 	UPROPERTY(BlueprintAssignable, Category = "Quest Events")
 	FOnQuestFailedSignature OnQuestFailed;
 
-
+	//Child Quest list - to allow nested quests
+	UPROPERTY(BlueprintReadOnly, Category = "Quest Data")
+	TArray<UBaseQuestLogic*> ChildQuests;
 
 	//InitialiseWithPayload - a function that's called right after the object is created, taking in an Instanced Struct to allow for variables to be set up in each sub-class
 	UFUNCTION(BlueprintNativeEvent, Category = "Quest Setup")
@@ -57,6 +59,7 @@ public:
 	UFUNCTION(BlueprintNativeEvent, BlueprintCallable, Category = "Quest Setup")
 	void UpdateQuest();
 	virtual void UpdateQuest_Implementation();
+	void CallUpdateQuest(UBaseQuestLogic*); //Helper function for when binding children and parents
 
 	//HEADLINE - a Blueprint-overrideable function to return the text that should go in the UI
 	//Headline declaration for C++
@@ -71,4 +74,9 @@ public:
 	//Quest Status Function for updating (allows for calling Delegates)
 	UFUNCTION(BlueprintCallable, Category = "Quest Events")
 	void SetQuestStatus(EQuestStatus NewStatus);
+
+	//Register Child Quests in case of Parent Quest
+	UFUNCTION(BlueprintCallable, Category = "Quest Events")
+	void RegisterChildQuest(UBaseQuestLogic* ChildQuest);
+
 };

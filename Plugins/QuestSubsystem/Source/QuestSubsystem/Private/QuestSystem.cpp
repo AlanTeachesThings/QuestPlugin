@@ -92,11 +92,22 @@ bool UQuestSystem::AddQuest(FName NewQuestName)
 	{
 		FQuestTableRow* NewQuestTableRow = GetQuestDataRow(NewQuestName);  // Get the Table row for NewQuestName
 		if (!NewQuestTableRow) return false;							// Return false if we can't find it TODO: find a way to fail this with more verbose messaging
+		FName ParentQuestName = NewQuestTableRow->ParentQuest.RowName; 		// Get the Parent Quest row name
+		UBaseQuestLogic* ParentQuestLogic = nullptr;
+		if (ParentQuestName != "") // If Parent Quest isn't empty, then try and add it, then get the ParentQuestLogic for it
+		{
+			AddQuest(ParentQuestName);
+			ParentQuestLogic = GetQuestLogic(ParentQuestName);
+		}
 		UBaseQuestLogic* NewQuestLogic = NewObject<UBaseQuestLogic>(this, NewQuestTableRow->LogicClass); // Create the logic object for this quest
 		NewQuestLogic->InitialiseWithPayload(NewQuestTableRow->QuestPayload); // Initialise the quest logic with the payload
 		ActiveQuestLogicsByRow.Add(NewQuestName, NewQuestLogic); // Store it in the map
 		NewQuestLogic->OnQuestUpdated.AddDynamic(this, &UQuestSystem::QuestUpdatePassthrough); //Map OnQuestUpdateReceived to NewQuestLogic's Update Quest dispatcher
 		NewQuestLogic->SetQuestStatus(EQuestStatus::InProgress);
+		if (ParentQuestLogic)
+		{
+			ParentQuestLogic->RegisterChildQuest(NewQuestLogic);
+		}
 		OnQuestAdded.Broadcast(NewQuestLogic);		//Broadcast the birth of our bouncing baby Quest Logic to the world
 		return true;
 	}

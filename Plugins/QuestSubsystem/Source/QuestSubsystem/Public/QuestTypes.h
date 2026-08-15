@@ -14,7 +14,7 @@ struct FQuestTableRow : public FTableRowBase // Inherit from FTableRowBase
 {
 	GENERATED_BODY()
 
-	//Quest Headline - maybe not totally necessary?
+	//Quest Headline: Needs to be removed! Headline is now a function of the QuestLogic
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Quest")
 	FString Headline;
 
@@ -25,4 +25,8 @@ struct FQuestTableRow : public FTableRowBase // Inherit from FTableRowBase
 	//Quest Logic payload
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Quest")
 	FInstancedStruct QuestPayload;
+
+	//Potential Parent Quest
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Quest")
+	FDataTableRowHandle ParentQuest;
 };
