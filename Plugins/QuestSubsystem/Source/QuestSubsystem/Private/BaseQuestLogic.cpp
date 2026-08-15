@@ -14,6 +14,11 @@ void UBaseQuestLogic::InitialiseWithPayload_Implementation(FInstancedStruct Payl
 
 }
 
+void UBaseQuestLogic::ReceiveEvent_Implementation(FInstancedStruct EventPayload)
+{
+
+}
+
 void UBaseQuestLogic::UpdateQuest_Implementation() // Base UpdateQuest function just broadcasts that a Quest has updated
 {
 	OnQuestUpdated.Broadcast(this);
@@ -68,7 +73,6 @@ void UBaseQuestLogic::SetQuestStatus(EQuestStatus NewStatus)
 	// So that the parent quest logic can check them
 void UBaseQuestLogic::RegisterChildQuest(UBaseQuestLogic* ChildQuest)
 {
-	ChildQuests.Add(ChildQuest);
 	if (!ChildQuest)
 	{
 		return;
@@ -83,8 +87,7 @@ void UBaseQuestLogic::RegisterChildQuest(UBaseQuestLogic* ChildQuest)
 	}
 }
 
-void UBaseQuestLogic::CallUpdateQuest(UBaseQuestLogic*)
+void UBaseQuestLogic::CallUpdateQuest(UBaseQuestLogic* BaseQuestLogic)
 {
-	GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Green, TEXT("Call Update Quest Called!"));
 	UpdateQuest();
 }

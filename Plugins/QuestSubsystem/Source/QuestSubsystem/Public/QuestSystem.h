@@ -12,6 +12,9 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnQuestAddedSignature, UBaseQuestLo
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnQuestRemovedSignature, UBaseQuestLogic*, RemovedQuestLogic);	// To be called when removing a quest
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnQuestUpdateReceivedSignature, UBaseQuestLogic*, UpdatedQuestLogic);	// To be called when any quest object calls their OnQuestUpdated
 
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnEventBroadcastedSignature, FInstancedStruct, EventPayload);	// To be called as events throughout the game
+
+
 /**
  * 
  */
@@ -34,6 +37,9 @@ public:
 	FOnQuestRemovedSignature OnQuestRemoved;
 	UPROPERTY(BlueprintAssignable, Category = "Quest Events")
 	FOnQuestUpdateReceivedSignature OnQuestUpdateReceived;
+
+	UPROPERTY(BlueprintAssignable, Category = "Quest Events")
+	FOnEventBroadcastedSignature OnEventBroadcasted;
 
 	// Function to call OnQuestUpdated when a Quest Logic reports being updated
 	UFUNCTION()
@@ -67,8 +73,12 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Quest System")
 	FString GetQuestHeadline(FName QuestName); // Get the headline text for a given quest name
 	UFUNCTION(BlueprintPure, Category = "Quest System")
-	FQuestTableRow GetQuestData(FName QuestName);
+	FQuestTableRow GetQuestData(FName QuestName); // Get the Quest Data for the quest
 
+	//Event System - a single event taking a wildcard struct
+	UFUNCTION(BlueprintCallable, CustomThunk, meta = (CustomStructureParam = "AnyStruct", Mode = "Read"), Category="Event System")
+	void BroadcastEvent(const int32& AnyStruct);
+	DECLARE_FUNCTION(execBroadcastEvent);
 
 private:
 	// Delegate handler function for when a world is loaded

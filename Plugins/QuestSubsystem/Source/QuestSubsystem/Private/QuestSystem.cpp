@@ -4,6 +4,9 @@
 #include "QuestSystem.h"
 #include "QuestSystemSettings.h"
 #include "Misc/CoreDelegates.h"
+#include "UObject/Stack.h"
+#include "StructUtils/InstancedStruct.h"
+#include "BaseQuestLogic.h"
 
 void UQuestSystem::Initialize(FSubsystemCollectionBase& Collection)
 {
@@ -103,11 +106,12 @@ bool UQuestSystem::AddQuest(FName NewQuestName)
 		NewQuestLogic->InitialiseWithPayload(NewQuestTableRow->QuestPayload); // Initialise the quest logic with the payload
 		ActiveQuestLogicsByRow.Add(NewQuestName, NewQuestLogic); // Store it in the map
 		NewQuestLogic->OnQuestUpdated.AddDynamic(this, &UQuestSystem::QuestUpdatePassthrough); //Map OnQuestUpdateReceived to NewQuestLogic's Update Quest dispatcher
-		NewQuestLogic->SetQuestStatus(EQuestStatus::InProgress);
+		NewQuestLogic->SetQuestStatus(EQuestStatus::InProgress); // Set status to "In Progress"
 		if (ParentQuestLogic)
 		{
-			ParentQuestLogic->RegisterChildQuest(NewQuestLogic);
+			ParentQuestLogic->RegisterChildQuest(NewQuestLogic); // If it had a parent logic, then register with it
 		}
+		OnEventBroadcasted.AddDynamic(NewQuestLogic, &UBaseQuestLogic::ReceiveEvent);
 		OnQuestAdded.Broadcast(NewQuestLogic);		//Broadcast the birth of our bouncing baby Quest Logic to the world
 		return true;
 	}
@@ -190,6 +194,48 @@ void UQuestSystem::QuestUpdatePassthrough(UBaseQuestLogic* UpdatedQuestLogic)
 {
 	OnQuestUpdateReceived.Broadcast(UpdatedQuestLogic);
 }
-	
+
+// EVENT SYSTEM
+void UQuestSystem::BroadcastEvent(const int32& AnyStruct)
+{
+	// Never called at runtime because CustomThunk routes directly to execProcessAnyStruct
+	checkNoEntry();
+}
+
+DEFINE_FUNCTION(UQuestSystem::execBroadcastEvent)
+{
+	// Step 1: Step through the stack to evaluate the wildcard parameter
+	Stack.StepCompiledIn(nullptr, nullptr);
+
+	FStructProperty* StructProperty = CastField<FStructProperty>(Stack.MostRecentProperty);
+	void* StructDataPtr = Stack.MostRecentPropertyAddress;
+
+	P_FINISH; // Mark parameter reading complete before executing custom logic
+
+	if (!StructProperty || !StructDataPtr)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("BroadCastEvent: Invalid struct property or null data pointer passed."));
+		return;
+	}
+
+	// Step 2: Retrieve the reflection metadata (UScriptStruct)
+	UScriptStruct* StructType = StructProperty->Struct;
+
+	if (!StructType)
+	{
+		return;
+	}
+
+	// Step 3: Convert to FInstancedStruct
+	// FInstancedStruct::Make copies the raw struct memory using its UScriptStruct reflection info
+	FInstancedStruct OutInstancedStruct;
+	OutInstancedStruct.InitializeAs(StructType, static_cast<const uint8*>(StructDataPtr));
+
+	// Example Usage: Verify and log
+	UE_LOG(LogTemp, Log, TEXT("Successfully converted '%s' to FInstancedStruct!"), *StructType->GetName());
+
+	//Broadcast Instanced Struct as Event
+	P_THIS->OnEventBroadcasted.Broadcast(OutInstancedStruct);
+}
 
 

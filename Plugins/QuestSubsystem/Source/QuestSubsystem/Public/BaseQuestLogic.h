@@ -59,7 +59,9 @@ public:
 	UFUNCTION(BlueprintNativeEvent, BlueprintCallable, Category = "Quest Setup")
 	void UpdateQuest();
 	virtual void UpdateQuest_Implementation();
-	void CallUpdateQuest(UBaseQuestLogic*); //Helper function for when binding children and parents
+
+	UFUNCTION()
+	void CallUpdateQuest(UBaseQuestLogic* BaseQuestLogic); //Helper function for when binding children and parents
 
 	//HEADLINE - a Blueprint-overrideable function to return the text that should go in the UI
 	//Headline declaration for C++
@@ -79,4 +81,7 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Quest Events")
 	void RegisterChildQuest(UBaseQuestLogic* ChildQuest);
 
+	//Function for receiving events from Quest system
+	UFUNCTION(BlueprintNativeEvent, Category = "Events")
+	void ReceiveEvent(FInstancedStruct EventPayload);
 };
