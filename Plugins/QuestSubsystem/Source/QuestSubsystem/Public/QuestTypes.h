@@ -14,9 +14,9 @@ struct FQuestTableRow : public FTableRowBase // Inherit from FTableRowBase
 {
 	GENERATED_BODY()
 
-	//Quest Headline: Needs to be removed! Headline is now a function of the QuestLogic
+	//Quest GetHeadline: Needs to be removed! GetHeadline is now a function of the QuestLogic
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Quest")
-	FString Headline;
+	FString GetHeadline;
 
 	//Quest Logic object class to be produced
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Quest")

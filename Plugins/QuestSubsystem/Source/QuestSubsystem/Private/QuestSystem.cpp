@@ -103,6 +103,8 @@ bool UQuestSystem::AddQuest(FName NewQuestName)
 			ParentQuestLogic = GetQuestLogic(ParentQuestName);
 		}
 		UBaseQuestLogic* NewQuestLogic = NewObject<UBaseQuestLogic>(this, NewQuestTableRow->LogicClass); // Create the logic object for this quest
+		NewQuestLogic->QuestName = NewQuestName; // Make sure Quest knows its own name
+		NewQuestLogic->ParentQuestName = ParentQuestName; // Give it its parent quest name ("" if none)
 		NewQuestLogic->InitialiseWithPayload(NewQuestTableRow->QuestPayload); // Initialise the quest logic with the payload
 		ActiveQuestLogicsByRow.Add(NewQuestName, NewQuestLogic); // Store it in the map
 		NewQuestLogic->OnQuestUpdated.AddDynamic(this, &UQuestSystem::QuestUpdatePassthrough); //Map OnQuestUpdateReceived to NewQuestLogic's Update Quest dispatcher
@@ -152,7 +154,7 @@ void UQuestSystem::SetQuestStatus(FName QuestName, EQuestStatus NewStatus)
 // GET QUEST HEADLINE
 // 1. Find the Data Table Row that relates to the QuestName
 // 2. Find the Quest Logic that relates to the row
-// 3. Return the Headline string function from that logic
+// 3. Return the GetHeadline string function from that logic
 FString UQuestSystem::GetQuestHeadline(FName QuestName)
 {
 	FQuestTableRow* HeadlineRow = GetQuestDataRow(QuestName);
@@ -161,7 +163,7 @@ FString UQuestSystem::GetQuestHeadline(FName QuestName)
 		UBaseQuestLogic* HeadlineQuestLogic = GetQuestLogic(QuestName);
 		if (HeadlineQuestLogic)
 		{
-			return HeadlineQuestLogic->Headline();
+			return HeadlineQuestLogic->GetHeadline();
 		}
 		else
 		{

@@ -64,10 +64,18 @@ public:
 	void CallUpdateQuest(UBaseQuestLogic* BaseQuestLogic); //Helper function for when binding children and parents
 
 	//HEADLINE - a Blueprint-overrideable function to return the text that should go in the UI
-	//Headline declaration for C++
+	//GetHeadline declaration for C++
 	UFUNCTION(BlueprintNativeEvent, BlueprintPure, BlueprintCallable, Category = "Quest Data")
-	FString Headline();
-	virtual FString Headline_Implementation();
+	FString GetHeadline();
+	virtual FString GetHeadline_Implementation();
+
+	//QuestName - The Quest Logic should know its name so you can refer back to the Quest Table if necessary
+	UPROPERTY(BlueprintReadOnly, Category = "Quest Data")
+	FName QuestName;
+
+	//ParentQuestName - Handy to know if this is part of a parent quest or not 
+	UPROPERTY(BlueprintReadOnly, Category = "Quest Data")
+	FName ParentQuestName;
 
 	//Quest Status Property
 	UPROPERTY(BlueprintReadOnly, Category = "Quest Data")

@@ -4,9 +4,9 @@
 #include "StructUtils/InstancedStruct.h"
 
 
-FString UBaseQuestLogic::Headline_Implementation()
+FString UBaseQuestLogic::GetHeadline_Implementation()
 {
-	return "Base Quest Logic Headline";
+	return "Base Quest Logic GetHeadline";
 }
 
 void UBaseQuestLogic::InitialiseWithPayload_Implementation(FInstancedStruct Payload)
